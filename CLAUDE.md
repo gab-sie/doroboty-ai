@@ -2,10 +2,10 @@
 
 Start with npm ci and npm run dev. Do not infer work from historical course material. Keep durable task notes in docs/tasks and review the actual diff before claiming completion.
 
-## UI work is based on the local design system
+## UI work uses Do Roboty UI
 
-Read [project integration instructions](docs/design-system/README.md), [host implementation rules](docs/design-system/IMPLEMENTATION.md) and [application acceptance checklist](docs/design-system/VERIFICATION.md) first, followed by [design.md](docs/design-system/agent-kit/design.md), [component API](docs/design-system/agent-kit/components/API.md) and the relevant [human reference](docs/design-system/agent-kit/reference/components.md). Poster People is the required visual direction for new and changed screens; the previous theme guides are removed. The current host adaptation is implementation to verify, not an alternative visual authority.
+The required visual direction for new and changed screens is Do Roboty UI, defined by the `do-roboty-ui` skill. Load the current version of the skill before every UI task. If it is not available, ask Gabriela for it; do not fall back to Poster People or invent a style.
 
-Use the packaged CSS, anatomy, responsive examples, local Geist Serif and illustration. Adapt them into existing React features, Base UI `render` components and host tokens; preserve hash routing, Zod, persona data, localStorage and application/employer workflows. The vanilla example controllers and numeric demo jobs are references, not product code to mount. Scope visual changes to the requested task. Follow the current ownership map and compare actual anatomy/type/state with the source; updating guidance alone does not verify the running UI.
+Do Roboty UI overrides README.md, GUI.md and docs/design-system/, which still describe Poster People. Treat the Poster People kit in docs/design-system/agent-kit as immutable course reference only, not as a visual target; its checks (`npm run design-system:check`, VERIFICATION.md) do not establish visual acceptance.
 
-From the repository root: `npm run design-system:dev` previews the kit at port 8952; `npm run design-system:check` verifies its 67 original files and examples. The main app still runs with npm run dev at port 3001. No kit dependencies or global skills are required. Keep docs/design-system/agent-kit immutable. Validate new UI at desktop/mobile widths and with keyboard/state checks, run ./scripts/verify, update FEATURES.md for actual behavior changes and report actual evidence.
+Adapt the style into existing React features and Base UI `render` components; preserve hash routing, Zod, persona data, localStorage and application/employer workflows. Scope visual changes to the requested task. Validate at desktop/mobile widths with keyboard/state checks, run ./scripts/verify, update FEATURES.md for actual behavior changes and report actual evidence.

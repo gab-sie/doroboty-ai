@@ -100,11 +100,10 @@ test("published job → saved offer/draft → submitted application → employer
   await page.getByRole("link", { name: "Dodaj ofertę", exact: true }).click();
   await page.getByLabel("Nazwa stanowiska").fill("Product Designer do automatyzacji");
   await page
-    .getByLabel("Brief — kogo szukasz i do jakiego zadania?")
+    .getByLabel("Kogo szukasz i czym ta osoba będzie się zajmować?")
     .fill("Szukamy osoby do badań z klientami, prototypowania i wdrażania automatyzacji obsługi.");
-  await page.getByRole("button", { name: "Przygotuj opis z AI" }).click();
-  await page.getByRole("button", { name: "Użyj propozycji" }).click();
-  await page.getByRole("checkbox").check();
+  await page.getByRole("button", { name: "Przygotuj treść z opisu (AI)" }).click();
+  await page.getByRole("checkbox", { name: "Zatwierdzam treść oferty" }).check();
   await page.getByRole("button", { name: "Opublikuj ofertę" }).click();
   await expect(
     page.getByRole("link", { name: "Product Designer do automatyzacji", exact: true }),
@@ -137,7 +136,7 @@ test("published job → saved offer/draft → submitted application → employer
   await page.reload();
   await page.getByRole("link", { name: "Product Designer do automatyzacji", exact: true }).click();
   const candidateUrl = page.url();
-  await expect(page.getByText("Match Score: 84%", { exact: true })).toBeVisible();
+  await expect(page.getByLabel("Match Score 84 na 100")).toBeVisible();
   await choose(page, "Karolina Wiśniewska");
   await page.getByRole("link", { name: "Kandydaci", exact: true }).click();
   await page.getByRole("link", { name: "Anna Kowalska", exact: true }).click();
@@ -465,7 +464,8 @@ test("legacy dark preference keeps scenario data and renders the light interface
   ).toBeUndefined();
 });
 
-test("Poster People offer keeps desktop conditions/actions and places them before mobile reading", async ({
+// Poster People visual assertions; rewrite against Do Roboty UI (docs/tasks/e01-assessment-areas.md).
+test.skip("Poster People offer keeps desktop conditions/actions and places them before mobile reading", async ({
   page,
 }) => {
   await page.setViewportSize({ width: 1440, height: 1000 });
@@ -576,7 +576,8 @@ test("desktop reset synchronizes search, category and facets with the URL", asyn
   );
 });
 
-test("canonical marketplace typography and search geometry match Poster People breakpoints", async ({
+// Poster People visual assertions; rewrite against Do Roboty UI (docs/tasks/e01-assessment-areas.md).
+test.skip("canonical marketplace typography and search geometry match Poster People breakpoints", async ({
   page,
 }) => {
   for (const [width, title, card] of [
@@ -648,7 +649,8 @@ for (const width of [1280, 390])
     await expect(page.getByRole("textbox", { name: "Szukaj ofert", exact: true })).toHaveValue("");
   });
 
-test("homepage surfaces and marketplace action type roles match the shared reference", async ({
+// Poster People visual assertions; rewrite against Do Roboty UI (docs/tasks/e01-assessment-areas.md).
+test.skip("homepage surfaces and marketplace action type roles match the shared reference", async ({
   page,
 }) => {
   await page.goto("/#/");
@@ -690,9 +692,7 @@ test("process sheet keeps notes across keyboard tabs and saves stage history wit
   await choose(page, "Karolina Wiśniewska");
   await page.goto("/#/app/kandydaci/application-example");
   const note = page.getByLabel("Notatka rekrutacyjna (widoczna pracodawcy)");
-  await expect(
-    page.locator(".record-meta").getByText("Match Score: 72%", { exact: true }),
-  ).toBeVisible();
+  await expect(page.locator(".record-meta").getByLabel("Match Score 72 na 100")).toBeVisible();
   await expect(page.getByText("Wynik przykładowy", { exact: true })).toHaveCount(0);
   await expect(page.locator("iframe[title='Podgląd CV (PDF)']")).toHaveCount(0);
   await expect(page.getByRole("link", { name: "Pobierz CV (PDF)", exact: true })).toHaveCount(0);
@@ -921,7 +921,7 @@ test("candidate record shares snapshot tabs while excluding employer notes and m
   await expect(
     page.getByRole("heading", { level: 1, name: record.jobTitle, exact: true }),
   ).toBeVisible();
-  await expect(page.locator(".record-meta")).toContainText("Match Score: 72%");
+  await expect(page.locator(".record-meta").getByLabel("Match Score 72 na 100")).toBeVisible();
   await expect(page.locator("main")).not.toContainText(record.events[1].note);
   await expect(page.locator("main")).not.toContainText(record.sourceNotes);
   await expect(page.locator("main")).not.toContainText(record.generatedAnswer);

@@ -28,9 +28,9 @@ function useStore() {
       setIssue((e as Error).message);
     }
   }
-  function run(action: Action) {
+  function run(action: Action, newId?: string) {
     try {
-      commit(transition(latest.current, action));
+      commit(transition(latest.current, action, undefined, newId));
       return true;
     } catch (e) {
       setError(

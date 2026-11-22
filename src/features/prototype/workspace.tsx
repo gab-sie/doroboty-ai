@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { Link, Navigate, useNavigate, useParams, useSearchParams } from "react-router";
-import { CheckCircle2, FileText } from "lucide-react";
+import { CheckCircle2, FileText, Search } from "lucide-react";
 import { ConfettiBurst, type ConfettiOrigin } from "@/components/confetti-burst";
 import { BackLink } from "@/components/back-link";
 import { Button, buttonVariants } from "@/components/ui/button";
@@ -10,12 +10,13 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { JobCard } from "@/features/jobs/job-card";
 import { ApplicationOfferPreview } from "@/features/jobs/application-offer-preview";
 import { usePrototype } from "./store";
-import { currentPerson, publishedJobs, stageLabels, MIN_APPLICATION_ANSWER_LENGTH } from "./model";
+import { currentPerson, publishedJobs, MIN_APPLICATION_ANSWER_LENGTH } from "./model";
 import { PageTitle, Empty, NotFound, Notice } from "./shell";
 import { CvAttachment } from "./cv-attachment";
-import { MatchScore } from "./match-score";
 import { RecruitingApplication } from "./recruiting-application";
 import { CandidateApplication } from "./candidate-application";
+import { StageMarker } from "./assessment";
+import { areaCoverage } from "./areas";
 
 export function Field({ label, children }: { label: string; children: ReactNode }) {
   return (
@@ -119,9 +120,9 @@ export function WorkspaceHome() {
               .length,
           ],
         ].map(([label, value]) => (
-          <div className="prototype-panel" key={label}>
-            <p className="text-muted-foreground">{label}</p>
-            <strong className="mt-3 block text-3xl">{value}</strong>
+          <div className="dr-display" key={label}>
+            <strong>{value}</strong>
+            <p>{label}</p>
           </div>
         ))}
       </div>
@@ -422,6 +423,7 @@ export function ApplicationsPage({ employer = false }: { employer?: boolean }) {
         .toLocaleLowerCase("pl")
         .includes(query.toLocaleLowerCase("pl")),
   );
+  const label = employer ? "Szukaj kandydata lub oferty" : "Szukaj oferty";
   return (
     <>
       <PageTitle>{employer ? "Kandydaci" : "Moje aplikacje"}</PageTitle>
@@ -430,37 +432,67 @@ export function ApplicationsPage({ employer = false }: { employer?: boolean }) {
           <CheckCircle2 className="inline size-5" /> Aplikacja została wysłana.
         </Notice>
       )}
-      <Field label={employer ? "Szukaj kandydata lub oferty" : "Szukaj oferty"}>
-        <Input value={query} onChange={(e) => setQuery(e.target.value)} />
-      </Field>
-      <div className="mt-6 space-y-4">
-        {applications.length ? (
-          applications.map((a) => (
-            <article className="prototype-panel" key={a.id}>
-              <div className="flex flex-wrap items-start justify-between gap-4">
-                <div>
-                  <Link
-                    className="text-xl font-semibold text-[var(--gui-link)]"
-                    to={`${employer ? "/app/kandydaci" : "/app/aplikacje"}/${a.id}`}
-                  >
+      <div className="dr-search">
+        <label className="sr-only" htmlFor="applications-search">
+          {label}
+        </label>
+        <Search aria-hidden="true" />
+        <input
+          id="applications-search"
+          type="search"
+          placeholder={label}
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
+        />
+      </div>
+      {applications.length ? (
+        <div className="dr-list">
+          {applications.map((a) => {
+            const job = state.jobs.find((x) => x.id === a.jobId);
+            const coverage = employer && job ? areaCoverage(state, a, job) : null;
+            return (
+              <Link
+                key={a.id}
+                className="dr-row"
+                to={`${employer ? "/app/kandydaci" : "/app/aplikacje"}/${a.id}`}
+              >
+                <div className="dr-row__who">
+                  <b>
                     {employer ? a.candidateName : a.jobTitle}
-                  </Link>
-                  <p className="my-3 text-muted-foreground">
+                    {employer && a.stage === "submitted" && <span className="dr-new">Nowe</span>}
+                  </b>
+                  <span className="dr-row__job">
                     {employer
                       ? a.jobTitle
                       : state.companies.find((x) => x.id === a.companyId)?.name}
-                  </p>
-                  <p>{stageLabels[a.stage]}</p>
+                  </span>
+                  {employer && <span className="dr-row__desc">{a.summary}</span>}
                 </div>
-                <MatchScore score={a.score} />
-              </div>
-              {employer && <p className="mt-4 text-muted-foreground">{a.summary}</p>}
-            </article>
-          ))
-        ) : (
-          <Empty>Brak aplikacji spełniających kryteria.</Empty>
-        )}
-      </div>
+                <div className="dr-row__meta">
+                  <StageMarker stage={a.stage} />
+                  {coverage && (
+                    <span>
+                      Obszary oceny: opisane {coverage.described} z {coverage.total}
+                    </span>
+                  )}
+                </div>
+                <div className="dr-row__score" aria-label={`Match Score ${a.score} na 100`}>
+                  {a.score}
+                  <small>/100</small>
+                </div>
+              </Link>
+            );
+          })}
+        </div>
+      ) : (
+        <Empty>Brak aplikacji spełniających kryteria.</Empty>
+      )}
+      <p className="dr-note">
+        Match Score to automatyczny wynik 0–100 (umiejętności 35%, zadania 30%, doświadczenie 20%,
+        warunki pracy 15%) na podstawie tekstów ogłoszenia, profilu i odpowiedzi.
+        {employer &&
+          " Obszary oceny niczego nie liczą: licznik pokazuje tylko, przy ilu Twoich obszarach w zgłoszeniu jest jakiś fragment."}
+      </p>
     </>
   );
 }

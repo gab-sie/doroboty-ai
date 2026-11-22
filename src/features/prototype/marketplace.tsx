@@ -7,7 +7,6 @@ import { BackLink } from "@/components/back-link";
 import { ResponsivePanel } from "@/components/responsive-panel";
 import { SalaryFact } from "@/features/jobs/salary-fact";
 import { functionLabels } from "@/features/jobs/presentation";
-import peopleArt from "../../../docs/design-system/agent-kit/assets/people.png";
 import { CompanyLogo } from "@/features/jobs/company-logo";
 import { JobCard } from "@/features/jobs/job-card";
 import { JobFiltersForm } from "@/features/jobs/job-filters";
@@ -166,11 +165,6 @@ export function JobsPage() {
                 Znajdź rolę, w której zrobisz coś dobrego.
               </p>
             </div>
-            <img
-              className="pp-people-art"
-              src={peopleArt}
-              alt="Dwie osoby pracujące razem z laptopem"
-            />
           </div>
           <form
             key={`${filters.query ?? ""}:${filters.location ?? ""}`}
@@ -460,6 +454,12 @@ export function JobPage() {
               <h2>O roli</h2>
               <JobDescription description={job.description} />
             </section>
+            {job.project?.trim() && job.projectVisible !== false && (
+              <section id="start" tabIndex={-1} className="pp-offer-section">
+                <h2>Od czego zaczniesz</h2>
+                <JobDescription description={job.project} />
+              </section>
+            )}
           </div>
         </div>
         <section className="pp-offer-employer" id="employer" tabIndex={-1}>
@@ -480,7 +480,6 @@ export function JobPage() {
                 Oferty tej firmy <ArrowRight />
               </Link>
             </div>
-            <img src={peopleArt} alt="" />
           </div>
         </section>
       </div>

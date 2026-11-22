@@ -1,8 +1,8 @@
 export function MatchScore({ score }: { score: number }) {
-  const band = score >= 80 ? "green" : score >= 60 ? "yellow" : score >= 40 ? "orange" : "red";
   return (
-    <span className="match-score" data-score-band={band}>
-      Match Score: {score}%
+    <span className="match-score" aria-label={`Match Score ${score} na 100`}>
+      Match Score <b>{score}</b>
+      <span aria-hidden="true">/100</span>
     </span>
   );
 }

@@ -4,7 +4,7 @@ import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "@/lib/utils";
 
 const badgeVariants = cva(
-  "group/badge inline-flex min-h-6 w-fit shrink-0 items-center justify-center gap-[var(--gui-space-xxs)] overflow-hidden rounded-[var(--gui-radius-full)] border-0 px-[var(--gui-space-xs)] py-[var(--gui-space-xxs)] text-[length:var(--gui-text-xxs)] leading-[var(--gui-leading-xxs)] font-medium tracking-[var(--gui-tracking-xl)] whitespace-nowrap outline-none transition-[background-color,color] [transition-duration:var(--gui-motion-small)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--gui-focus)] aria-invalid:outline-2 aria-invalid:outline-[var(--gui-error)] [&>svg]:pointer-events-none [&>svg]:size-3!",
+  "dr-badge group/badge inline-flex min-h-6 w-fit shrink-0 items-center justify-center gap-[var(--gui-space-xxs)] overflow-hidden rounded-[var(--gui-radius-full)] border-0 px-[var(--gui-space-xs)] py-[var(--gui-space-xxs)] text-[length:var(--gui-text-xxs)] leading-[var(--gui-leading-xxs)] font-medium tracking-[var(--gui-tracking-xl)] whitespace-nowrap outline-none transition-[background-color,color] [transition-duration:var(--gui-motion-small)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--gui-focus)] aria-invalid:outline-2 aria-invalid:outline-[var(--gui-error)] [&>svg]:pointer-events-none [&>svg]:size-3!",
   {
     variants: {
       variant: {

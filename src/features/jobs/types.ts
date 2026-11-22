@@ -61,6 +61,9 @@ export type Job = {
   publishedAt: string;
   expiryAt: string;
   verificationStatus: "unverified" | "editorial" | "employer_verified";
+  /** E01: optional first or example project, shown as its own offer section when visible. */
+  project?: string;
+  projectVisible?: boolean;
 };
 
 export type JobWithCompany = Job & { company: Company };

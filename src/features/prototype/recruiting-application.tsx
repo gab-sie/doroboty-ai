@@ -2,6 +2,7 @@ import { useLayoutEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { ApplicationRecord } from "./application-record";
+import { AreaSheet } from "./assessment";
 import { nextStages, stageLabels, type Application } from "./model";
 import { usePrototype } from "./store";
 
@@ -29,6 +30,13 @@ export function RecruitingApplication({ application }: { application: Applicatio
         audience="employer"
         history={application.events}
         statusRef={statusRef}
+        extraSections={[
+          {
+            value: "areas",
+            label: "Obszary oceny",
+            content: <AreaSheet application={application} />,
+          },
+        ]}
         footer={
           availableStages.length > 0 ? (
             <>

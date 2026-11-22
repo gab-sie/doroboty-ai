@@ -25,14 +25,27 @@ const companySchema = z.object({
     .regex(/^\/(?!\/)/)
     .optional(),
 });
+/** E01: recruiter-defined areas used to group candidate fragments; never scored. */
+export const assessmentAreaSchema = z.object({
+  id,
+  name: shortText,
+  ask: z.string().trim().max(500),
+});
+export type AssessmentArea = z.infer<typeof assessmentAreaSchema>;
+export const briefDetailsSchema = z
+  .object({ scope: text, tasks: text, context: text, access: text, process: text })
+  .partial();
+export type BriefDetails = z.infer<typeof briefDetailsSchema>;
+export const areaRatings = ["fits", "not", "ask"] as const;
+export type AreaRating = (typeof areaRatings)[number];
 export const jobSchema = z
   .object({
     id,
     slug: id,
     companyId: id,
     title: shortText,
-    summary: text.min(10),
-    description: text.min(30),
+    summary: text,
+    description: text,
     category: z.enum(["build", "apply", "lead"]),
     function: z.enum(["product", "engineering", "data", "design", "marketing", "operations"]),
     remoteStatus: z.enum(["onsite", "hybrid", "remote"]),
@@ -53,12 +66,29 @@ export const jobSchema = z
     verificationStatus: z.enum(["unverified", "editorial", "employer_verified"]),
     sourceBrief: text.optional(),
     generatedDescription: text.optional(),
+    briefMode: z.enum(["short", "detailed"]).optional(),
+    briefDetails: briefDetailsSchema.optional(),
+    project: text.optional(),
+    projectVisible: z.boolean().optional(),
+    areas: z.array(assessmentAreaSchema).max(5).optional(),
   })
-  .refine(
-    (job) =>
-      job.salaryMin === undefined || job.salaryMax === undefined || job.salaryMin <= job.salaryMax,
-    { path: ["salaryMax"], message: "Salary maximum must not be below minimum" },
-  );
+  .superRefine((job, ctx) => {
+    if (job.salaryMin !== undefined && job.salaryMax !== undefined && job.salaryMin > job.salaryMax)
+      ctx.addIssue({
+        code: "custom",
+        path: ["salaryMax"],
+        message: "Salary maximum must not be below minimum",
+      });
+    // Drafts may be incomplete; anything visible to candidates needs real content.
+    if (job.publicationStatus !== "draft") {
+      if (job.summary.length < 10)
+        ctx.addIssue({ code: "custom", path: ["summary"], message: "Summary too short" });
+      if (job.description.length < 30)
+        ctx.addIssue({ code: "custom", path: ["description"], message: "Description too short" });
+    }
+    if (job.areas && new Set(job.areas.map((a) => a.id)).size !== job.areas.length)
+      ctx.addIssue({ code: "custom", path: ["areas"], message: "Duplicate area identifiers" });
+  });
 export const profileSchema = z.object({
   name: shortText,
   headline: shortText,
@@ -117,6 +147,7 @@ const applicationSchema = z.object({
   generatedAnswer: text,
   score: z.number().int().min(0).max(100),
   summary: text,
+  areaRatings: z.record(id, z.enum(areaRatings)).optional(),
   stage: z.enum(stages),
   events: z
     .array(z.object({ stage: z.enum(stages), at: z.iso.datetime(), note: text }))
@@ -213,6 +244,8 @@ export type Action =
   | { type: "stage"; applicationId: string; stage: Stage; note: string }
   | { type: "withdraw"; applicationId: string }
   | { type: "publish"; job: z.infer<typeof jobSchema> }
+  | { type: "copy_job"; jobId: string }
+  | { type: "rate_area"; applicationId: string; areaId: string; rating: AreaRating | null }
   | { type: "company"; name: string; description: string };
 
 export function initialState(): State {
@@ -344,6 +377,33 @@ export function transition(
       if (s.jobs[index].companyId !== p.companyId) fail("Nie można zmienić tej oferty.");
       s.jobs[index] = job;
     } else s.jobs.unshift(job);
+  } else if (action.type === "copy_job") {
+    const p = employer();
+    const source = s.jobs.find((x) => x.id === action.jobId);
+    if (!source || source.companyId !== p.companyId) return fail("Nie można skopiować tej oferty.");
+    const title = `${source.title} (kopia)`.slice(0, 200);
+    s.jobs.unshift(
+      jobSchema.parse({
+        ...structuredClone(source),
+        id: newId,
+        slug: `oferta-${newId}`,
+        title,
+        publicationStatus: "draft",
+        publishedAt: now,
+        areas: source.areas?.map((area, index) => ({ ...area, id: `area-${index + 1}` })),
+      }),
+    );
+  } else if (action.type === "rate_area") {
+    const p = employer();
+    const application = s.applications.find((x) => x.id === action.applicationId);
+    if (!application || application.companyId !== p.companyId)
+      return fail("Nie znaleziono aplikacji.");
+    const job = s.jobs.find((x) => x.id === application.jobId);
+    if (!job?.areas?.some((a) => a.id === action.areaId)) return fail("Nie znaleziono obszaru.");
+    const ratings = { ...application.areaRatings };
+    if (action.rating === null) delete ratings[action.areaId];
+    else ratings[action.areaId] = action.rating;
+    application.areaRatings = ratings;
   } else if (action.type === "company") {
     const p = employer();
     Object.assign(

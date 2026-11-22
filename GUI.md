@@ -1,4 +1,6 @@
-# GUI — DoRoboty.ai Poster People
+# GUI — DoRoboty.ai
+
+> **Override (2026-11-18):** new and changed screens use **Do Roboty UI** (the `do-roboty-ui` skill), not Poster People. See AGENTS.md. The Poster People material below is kept as course reference only.
 
 The required visual direction for new and changed screens is the accepted **Poster People** design system. The project instructions are [docs/design-system/README.md](docs/design-system/README.md). Read them before UI work; they define how the standalone reference is adapted to this React/TypeScript/Vite application. The previous theme reference tree and skill requirements have been removed.
 

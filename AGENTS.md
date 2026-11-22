@@ -22,20 +22,20 @@ Read BRIEF.md, docs/case/CASE_PROTOCOL.md, TODO.md and relevant FEATURES.md entr
 
 FEATURES.md describes current behavior, not a roadmap. Update it in the same change/commit for added, changed, removed or simulated flows. Preserve stable IDs, route/role/data boundaries and source/test references. Do not equate source coverage with an executed test or deployment. For changes without behavioral impact, record that the register was reviewed and did not need updating.
 
-## Required design system
+## Required design system: Do Roboty UI
 
-For every new or changed screen, use [Poster People project instructions](docs/design-system/README.md). Read that guide, [design.md](docs/design-system/agent-kit/design.md), [component API](docs/design-system/agent-kit/components/API.md), and the relevant [human reference](docs/design-system/agent-kit/reference/components.md) before choosing styles or layout. Read the [host implementation rules](docs/design-system/IMPLEMENTATION.md) and [application acceptance checklist](docs/design-system/VERIFICATION.md) as required companions. [GUI.md](GUI.md) is the short entry point. This is the required visual direction; the previous theme guidance has been removed.
+New and changed screens use **Do Roboty UI**, the visual direction Gabriela approved for this case (white base, a single orange accent, graphite buttons and displays, the aluminium control panel with the Match Score equalizer and dial). Its single source of truth is the `do-roboty-ui` skill. Load the current version of that skill before every UI task; do not work from a remembered or copied version. If the skill is not available in your session, stop and ask Gabriela for it instead of falling back to another style.
 
-Use the complete local kit in docs/design-system/agent-kit as the source for typography, colors, radii, anatomy, responsive composition and states. Adapt it to this project's React/TypeScript/Vite and existing Base UI primitives. Keep the `render` API, hash routes, domain data and persistent local flows. Do not import the example controllers, fixtures, body reset or string renderer into product React code. Current application styles are implementation to adapt within the active task scope, not another approved visual target. Installing documentation does not itself convert the running UI.
+Do Roboty UI overrides every instruction in this repository that names Poster People as the required direction, including README.md, GUI.md and docs/design-system/. The Poster People kit in docs/design-system/agent-kit is course reference material only: keep it unchanged, do not use it as a visual target for new work, and do not treat `npm run design-system:check` or docs/design-system/VERIFICATION.md as visual acceptance. Do not restyle screens outside the requested task; existing screens keep their current styling until a task changes them.
 
-Run `npm run design-system:dev` for the reference catalog/listing/offer (port 8952) and `npm run design-system:check` for integrity and example checks. No extra package installation is needed for the kit. Use local bundled Geist Serif/illustration assets; no remote runtime dependencies. Keep the kit immutable and implement product changes in src/ and the host token layer. Follow the guide's desktop/mobile, long-content, keyboard/state and integration checks; the reference's verification report does not verify a new screen.
+Adapt Do Roboty UI to this project's React/TypeScript/Vite stack and the existing Base UI primitives. Keep the `render` API, hash routes, Zod schemas, persona data, localStorage and application/employer workflows. Use only local assets; no remote runtime dependencies. Validate new UI at desktop and mobile widths, with keyboard and state checks, and report actual evidence. In the report, name any skill values marked as proposals (not yet approved) that you used.
 
 ## Standards
 
 - Code, comments and authored engineering documentation are English; end-user UI and canonical AIPH source wording are Polish.
 - Use npm, Node.js 24 and package-lock.json. No second package manager.
 - Features belong in src/features; src/components/ui contains shared Base UI primitives.
-- For UI changes follow GUI.md and docs/design-system/README.md; use the accepted Poster People design system with the existing Base UI components and render composition API. Do not restore the removed theme guides or require global design skills.
+- For UI changes use Do Roboty UI (the `do-roboty-ui` skill) with the existing Base UI components and render composition API. Poster People documents in this repository are reference material only.
 - Use React Router hash routes.
 - Never log private free text or introduce secrets into the frontend.
 

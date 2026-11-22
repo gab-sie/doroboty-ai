@@ -4,6 +4,7 @@ import { ProcessTimeline } from "@/components/process-timeline";
 import { RecordSheet } from "@/components/record-sheet";
 import { CvAttachment } from "./cv-attachment";
 import { MatchScore } from "./match-score";
+import { StageMarker } from "./assessment";
 import { stageLabels, type Application, type Stage } from "./model";
 
 type RecordEvent = { stage: Stage; at: string; note?: string };
@@ -21,6 +22,7 @@ export function ApplicationRecord({
   statusRef,
   children,
   footer,
+  extraSections = [],
 }: {
   application: Pick<
     Application,
@@ -32,6 +34,8 @@ export function ApplicationRecord({
   statusRef?: Ref<HTMLSpanElement>;
   children?: ReactNode;
   footer?: ReactNode;
+  /** Additional sheet tabs after Answer and CV (E01: assessment areas for employers). */
+  extraSections?: { value: string; label: string; content: ReactNode }[];
 }) {
   const candidate = audience === "candidate";
   const title = candidate ? application.jobTitle : application.candidateName;
@@ -53,7 +57,7 @@ export function ApplicationRecord({
             {context} · {companyName}
           </span>
           <span className="record-stage" tabIndex={-1} ref={statusRef}>
-            {stageLabels[application.stage]}
+            <StageMarker stage={application.stage} />
           </span>
           <MatchScore score={application.score} />
           {submitted && (
@@ -93,6 +97,7 @@ export function ApplicationRecord({
                 </>
               ),
             },
+            ...extraSections,
           ]}
           footer={footer}
         >

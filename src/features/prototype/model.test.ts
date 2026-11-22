@@ -139,3 +139,65 @@ describe("coherent browser scenario", () => {
     ).toThrow();
   });
 });
+
+describe("E01 assessment areas", () => {
+  const employer = (state: State) =>
+    transition(state, { type: "select_person", id: "employer-brightlabs" });
+  it("keeps incomplete drafts but blocks short published offers", () => {
+    const s = employer(initialState());
+    const base = { ...s.jobs.find((j) => j.companyId === "10000000-0000-4000-8000-000000000001")! };
+    const draft = {
+      ...base,
+      id: "draft-1",
+      slug: "draft-1",
+      summary: "",
+      description: "",
+      publicationStatus: "draft" as const,
+    };
+    expect(() => transition(s, { type: "publish", job: draft })).not.toThrow();
+    expect(() =>
+      transition(s, { type: "publish", job: { ...draft, publicationStatus: "published" } }),
+    ).toThrow();
+  });
+  it("copies an offer as a draft with its areas", () => {
+    const s = employer(initialState());
+    const source = s.jobs.find((j) => j.companyId === "10000000-0000-4000-8000-000000000001")!;
+    const withAreas = transition(s, {
+      type: "publish",
+      job: { ...source, areas: [{ id: "area-1", name: "Zmiana procesu", ask: "" }] },
+    });
+    const copied = transition(
+      withAreas,
+      { type: "copy_job", jobId: source.id },
+      undefined,
+      "copy-1",
+    );
+    const copy = copied.jobs.find((j) => j.id === "copy-1")!;
+    expect(copy.publicationStatus).toBe("draft");
+    expect(copy.areas?.[0].name).toBe("Zmiana procesu");
+    expect(copied.applications.filter((a) => a.jobId === "copy-1")).toHaveLength(0);
+  });
+  it("stores and clears a recruiter rating for an area", () => {
+    let s = employer(initialState());
+    const application = s.applications[0];
+    const job = s.jobs.find((j) => j.id === application.jobId)!;
+    s = transition(s, {
+      type: "publish",
+      job: { ...job, areas: [{ id: "area-1", name: "Zakres decyzji", ask: "" }] },
+    });
+    s = transition(s, {
+      type: "rate_area",
+      applicationId: application.id,
+      areaId: "area-1",
+      rating: "ask",
+    });
+    expect(s.applications[0].areaRatings).toEqual({ "area-1": "ask" });
+    s = transition(s, {
+      type: "rate_area",
+      applicationId: application.id,
+      areaId: "area-1",
+      rating: null,
+    });
+    expect(s.applications[0].areaRatings).toEqual({});
+  });
+});
