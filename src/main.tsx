@@ -32,8 +32,8 @@ if (posthogToken && posthogHost) {
     ? "VITE_PUBLIC_POSTHOG_HOST"
     : "VITE_PUBLIC_POSTHOG_PROJECT_TOKEN";
 
-  throw new Error(
-    `${missingVariable} variable required by PostHog is missing or un-configured, this causes events to be silently missed. This error stops appearing once ${missingVariable} is configured`,
+  console.warn(
+    `${missingVariable} variable required by PostHog is missing or un-configured, so analytics events are not sent. This warning stops appearing once ${missingVariable} is configured`,
   );
 }
 
