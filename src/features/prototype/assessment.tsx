@@ -79,14 +79,14 @@ export function AreaSheet({ application }: { application: Application }) {
                 {fragments.length ? (
                   fragments.map((f) => (
                     <div key={f.quote}>
-                      <figure className="dr-fragment">
+                      <figure className="dr-fragment ph-no-capture">
                         <q>
                           <mark className="dr-hl">{f.quote}</mark>
                         </q>
                         <small>{fragmentSourceLabels[f.source]} · słowa kandydata</small>
                       </figure>
                       {f.context && (
-                        <figure className="dr-fragment dr-fragment--context">
+                        <figure className="dr-fragment dr-fragment--context ph-no-capture">
                           <q>{f.context}</q>
                           <small>
                             {fragmentSourceLabels[f.source]} · podział pracy, zdanie obok
