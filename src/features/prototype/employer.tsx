@@ -1,3 +1,4 @@
+import { usePostHog } from "@posthog/react";
 import { useState, type FormEvent } from "react";
 import { Link, useNavigate, useParams } from "react-router";
 import { Button, buttonVariants } from "@/components/ui/button";
@@ -22,6 +23,10 @@ import { Empty, NotFound, PageTitle } from "./shell";
 
 export function EmployerJobs() {
   const { state, run } = usePrototype();
+  const posthog = usePostHog();
+  const configured = Boolean(
+    import.meta.env.VITE_PUBLIC_POSTHOG_PROJECT_TOKEN && import.meta.env.VITE_PUBLIC_POSTHOG_HOST,
+  );
   const person = currentPerson(state)!;
   const navigate = useNavigate();
   const jobs = state.jobs.filter((x) => x.companyId === person.companyId);
@@ -76,8 +81,14 @@ export function EmployerJobs() {
                     size="sm"
                     onClick={() => {
                       const newId = crypto.randomUUID();
-                      if (run({ type: "copy_job", jobId: job.id }, newId))
+                      if (run({ type: "copy_job", jobId: job.id }, newId)) {
+                        if (configured)
+                          posthog.capture("job_copied", {
+                            source_publication_status: job.publicationStatus,
+                            assessment_area_count: job.areas?.length ?? 0,
+                          });
                         navigate(`/app/oferty/${newId}`);
+                      }
                     }}
                   >
                     Kopiuj
@@ -108,6 +119,10 @@ export function EmployerJobs() {
 export function EmployerJobEditor() {
   const { id } = useParams();
   const { state, run } = usePrototype();
+  const posthog = usePostHog();
+  const configured = Boolean(
+    import.meta.env.VITE_PUBLIC_POSTHOG_PROJECT_TOKEN && import.meta.env.VITE_PUBLIC_POSTHOG_HOST,
+  );
   const person = currentPerson(state)!;
   const navigate = useNavigate();
   const existing = state.jobs.find((x) => x.id === id && x.companyId === person.companyId);
@@ -201,7 +216,15 @@ export function EmployerJobEditor() {
       if (title.trim().length < 3) return setError("Podaj nazwę stanowiska, żeby zapisać szkic.");
       const parsed = build("draft", e.currentTarget);
       if (!parsed.success) return setError("Sprawdź nazwę stanowiska, lokalizację i widełki.");
-      if (run({ type: "publish", job: parsed.data })) navigate("/app/oferty");
+      if (run({ type: "publish", job: parsed.data })) {
+        if (configured)
+          posthog.capture("job_draft_saved", {
+            is_update: Boolean(existing),
+            job_category: parsed.data.category,
+            assessment_area_count: parsed.data.areas?.length ?? 0,
+          });
+        navigate("/app/oferty");
+      }
       return;
     }
     if (!approved) return setError("Zatwierdź treść oferty przed publikacją.");
@@ -210,7 +233,16 @@ export function EmployerJobEditor() {
       return setError(
         "Sprawdź formularz: nazwa stanowiska, lokalizacja, krótkie podsumowanie (min. 10 znaków), opis oferty (min. 30 znaków) i widełki wynagrodzenia.",
       );
-    if (run({ type: "publish", job: parsed.data })) navigate("/app/oferty");
+    if (run({ type: "publish", job: parsed.data })) {
+      if (configured)
+        posthog.capture("job_published", {
+          is_update: Boolean(existing),
+          job_category: parsed.data.category,
+          assessment_area_count: parsed.data.areas?.length ?? 0,
+          has_project: Boolean(parsed.data.project?.trim()),
+        });
+      navigate("/app/oferty");
+    }
   }
   const detailFields: [keyof BriefDetails, string, boolean][] = [
     ["scope", briefQuestions.scope, false],
@@ -368,6 +400,12 @@ export function EmployerJobEditor() {
                 setSummary(draft.summary);
                 setWriting(true);
                 touch();
+                if (configured)
+                  posthog.capture("job_content_generated", {
+                    brief_mode: mode,
+                    job_category: category,
+                    has_project: Boolean(project.trim()),
+                  });
               }}
             >
               Przygotuj treść z opisu (AI)
@@ -654,6 +692,10 @@ function AreasEditor({
 }
 export function CompanyEditor() {
   const { state, run } = usePrototype();
+  const posthog = usePostHog();
+  const configured = Boolean(
+    import.meta.env.VITE_PUBLIC_POSTHOG_PROJECT_TOKEN && import.meta.env.VITE_PUBLIC_POSTHOG_HOST,
+  );
   const person = currentPerson(state)!;
   const company = state.companies.find((x) => x.id === person.companyId)!;
   const [message, setMessage] = useState("");
@@ -666,8 +708,10 @@ export function CompanyEditor() {
         name: String(data.get("name")),
         description: String(data.get("description")),
       })
-    )
+    ) {
+      if (configured) posthog.capture("company_profile_saved");
       setMessage("Dane firmy zostały zapisane.");
+    }
   }
   return (
     <>
