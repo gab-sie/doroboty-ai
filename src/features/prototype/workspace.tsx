@@ -188,7 +188,7 @@ export function ProfilePage({ preview = false }: { preview?: boolean }) {
           <p>{person.bio}</p>
         </div>
       ) : (
-        <form onSubmit={save} className="prototype-panel prototype-form">
+        <form onSubmit={save} className="prototype-panel prototype-form ph-no-capture">
           <Field label="Imię i nazwisko">
             <Input name="name" required maxLength={200} defaultValue={person.name} />
           </Field>
@@ -322,7 +322,7 @@ export function ApplyPage() {
         <form
           noValidate
           onSubmit={submit}
-          className="record-sheet application-form"
+          className="record-sheet application-form ph-no-capture"
           aria-labelledby="application-form-title"
         >
           <header className="application-form-intro">
@@ -470,7 +470,7 @@ export function ApplicationsPage({ employer = false }: { employer?: boolean }) {
         />
       </div>
       {applications.length ? (
-        <div className="dr-list">
+        <div className="dr-list ph-no-capture">
           {applications.map((a) => {
             const job = state.jobs.find((x) => x.id === a.jobId);
             const coverage = employer && job ? areaCoverage(state, a, job) : null;
