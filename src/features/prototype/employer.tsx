@@ -254,7 +254,7 @@ export function EmployerJobEditor() {
   return (
     <>
       <PageTitle>{existing ? "Edytuj ofertę" : "Nowa oferta"}</PageTitle>
-      <form className="prototype-form ph-no-capture" onSubmit={save} noValidate>
+      <form className="prototype-form" onSubmit={save} noValidate>
         <Field label="Nazwa stanowiska">
           <Input
             required
