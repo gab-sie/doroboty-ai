@@ -1,3 +1,4 @@
+import { usePostHog } from "@posthog/react";
 import { stageLabels, type Application, type AreaRating, type Stage } from "./model";
 import { usePrototype } from "./store";
 import { candidateSources, fragmentSourceLabels, fragmentsForArea } from "./areas";
@@ -33,6 +34,10 @@ const ratingLabels: Record<AreaRating, string> = {
 /** E01 sheet: verbatim candidate fragments per recruiter area; never a score. */
 export function AreaSheet({ application }: { application: Application }) {
   const { state, run } = usePrototype();
+  const posthog = usePostHog();
+  const configured = Boolean(
+    import.meta.env.VITE_PUBLIC_POSTHOG_PROJECT_TOKEN && import.meta.env.VITE_PUBLIC_POSTHOG_HOST,
+  );
   const job = state.jobs.find((x) => x.id === application.jobId);
   const areas = job?.areas ?? [];
   if (!areas.length)
@@ -74,14 +79,14 @@ export function AreaSheet({ application }: { application: Application }) {
                 {fragments.length ? (
                   fragments.map((f) => (
                     <div key={f.quote}>
-                      <figure className="dr-fragment">
+                      <figure className="dr-fragment ph-no-capture">
                         <q>
                           <mark className="dr-hl">{f.quote}</mark>
                         </q>
                         <small>{fragmentSourceLabels[f.source]} · słowa kandydata</small>
                       </figure>
                       {f.context && (
-                        <figure className="dr-fragment dr-fragment--context">
+                        <figure className="dr-fragment dr-fragment--context ph-no-capture">
                           <q>{f.context}</q>
                           <small>
                             {fragmentSourceLabels[f.source]} · podział pracy, zdanie obok
@@ -104,14 +109,21 @@ export function AreaSheet({ application }: { application: Application }) {
                       type="button"
                       className="dr-chip"
                       aria-pressed={rating === value}
-                      onClick={() =>
-                        run({
-                          type: "rate_area",
-                          applicationId: application.id,
-                          areaId: area.id,
-                          rating: rating === value ? null : value,
-                        })
-                      }
+                      onClick={() => {
+                        const nextRating = rating === value ? null : value;
+                        if (
+                          run({
+                            type: "rate_area",
+                            applicationId: application.id,
+                            areaId: area.id,
+                            rating: nextRating,
+                          }) &&
+                          configured
+                        )
+                          posthog.capture("assessment_area_rated", {
+                            rating: nextRating ?? "cleared",
+                          });
+                      }}
                     >
                       {ratingLabels[value]}
                     </button>

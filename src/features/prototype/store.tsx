@@ -1,5 +1,7 @@
+import { usePostHog } from "@posthog/react";
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from "react";
-import { initialState, transition, type Action, type State } from "./model";
+import { currentPerson, initialState, transition, type Action, type State } from "./model";
+import { logPrototypeTransition } from "@/lib/posthog-logger";
 import { parseState, readState, saveState, type StoragePort } from "./storage";
 function browserStorage(): StoragePort | null {
   try {
@@ -31,6 +33,7 @@ function useStore() {
   function run(action: Action, newId?: string) {
     try {
       commit(transition(latest.current, action, undefined, newId));
+      logPrototypeTransition(action);
       return true;
     } catch (e) {
       setError(
@@ -68,9 +71,36 @@ function useStore() {
 }
 type Store = ReturnType<typeof useStore>;
 const Context = createContext<Store | null>(null);
+
+function PostHogIdentity() {
+  const { state } = usePrototype();
+  const posthog = usePostHog();
+  const previousPersonId = useRef<string | null | undefined>(undefined);
+  const person = currentPerson(state);
+  const configured = Boolean(
+    import.meta.env.VITE_PUBLIC_POSTHOG_PROJECT_TOKEN && import.meta.env.VITE_PUBLIC_POSTHOG_HOST,
+  );
+
+  useEffect(() => {
+    if (!configured || previousPersonId.current === person?.id) return;
+
+    if (previousPersonId.current !== undefined) posthog.reset();
+    if (person) posthog.identify(person.id, { role: person.role });
+
+    previousPersonId.current = person?.id ?? null;
+  }, [configured, person, posthog]);
+
+  return null;
+}
+
 export function PrototypeProvider({ children }: { children: ReactNode }) {
   const store = useStore();
-  return <Context.Provider value={store}>{children}</Context.Provider>;
+  return (
+    <Context.Provider value={store}>
+      <PostHogIdentity />
+      {children}
+    </Context.Provider>
+  );
 }
 export function usePrototype() {
   const store = useContext(Context);

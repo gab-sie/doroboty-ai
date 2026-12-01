@@ -49,11 +49,11 @@ export function ApplicationRecord({
             {candidate ? "Moje aplikacje" : "Kandydaci"}
           </BackLink>
           <span aria-hidden="true">/</span>
-          <span aria-current="page">{title}</span>
+          <span aria-current="page" className="ph-no-capture">{title}</span>
         </nav>
-        <h1>{title}</h1>
+        <h1 className="ph-no-capture">{title}</h1>
         <div className="record-meta">
-          <span>
+          <span className="ph-no-capture">
             {context} · {companyName}
           </span>
           <span className="record-stage" tabIndex={-1} ref={statusRef}>
@@ -78,7 +78,7 @@ export function ApplicationRecord({
               content: (
                 <>
                   <h3>Przesłana aplikacja</h3>
-                  <p>{application.answer}</p>
+                  <p className="ph-no-capture">{application.answer}</p>
                 </>
               ),
             },
@@ -88,12 +88,14 @@ export function ApplicationRecord({
               content: (
                 <>
                   <h3>CV z momentu aplikowania</h3>
-                  <CvAttachment
-                    candidateId={application.candidateId}
-                    fallbackText={application.cv}
-                    layout="row"
-                    preview
-                  />
+                  <div className="ph-no-capture">
+                    <CvAttachment
+                      candidateId={application.candidateId}
+                      fallbackText={application.cv}
+                      layout="row"
+                      preview
+                    />
+                  </div>
                 </>
               ),
             },
@@ -104,7 +106,7 @@ export function ApplicationRecord({
           {children}
         </RecordSheet>
         <aside className="recruiting-margin" aria-label="Historia i podsumowanie">
-          <section aria-labelledby="process-heading">
+          <section aria-labelledby="process-heading" className="ph-no-capture">
             <h2 id="process-heading">Historia procesu</h2>
             <ProcessTimeline
               items={history.map((event, index) => ({
@@ -117,7 +119,7 @@ export function ApplicationRecord({
           </section>
           <section className="record-summary" aria-labelledby="summary-heading">
             <h2 id="summary-heading">Podsumowanie</h2>
-            <p>{application.summary}</p>
+            <p className="ph-no-capture">{application.summary}</p>
           </section>
         </aside>
       </div>

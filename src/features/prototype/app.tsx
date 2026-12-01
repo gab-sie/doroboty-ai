@@ -1,4 +1,6 @@
-import { HashRouter, Routes, Route, Navigate } from "react-router";
+import { usePostHog } from "@posthog/react";
+import { useEffect, useRef } from "react";
+import { HashRouter, Routes, Route, Navigate, useLocation } from "react-router";
 import { PrototypeProvider } from "./store";
 import { Shell, NotFound } from "./shell";
 import HomePage from "./home";
@@ -147,10 +149,27 @@ function AppRoutes() {
     </Routes>
   );
 }
+/** Hash routing changes screens without a new page load, so PostHog needs a pageview per screen. */
+function PostHogPageviews() {
+  const posthog = usePostHog();
+  const { pathname } = useLocation();
+  const previous = useRef<string | null>(null);
+  useEffect(() => {
+    const configured = Boolean(
+      import.meta.env.VITE_PUBLIC_POSTHOG_PROJECT_TOKEN && import.meta.env.VITE_PUBLIC_POSTHOG_HOST,
+    );
+    // The first screen is already counted by PostHog's own pageview on load.
+    if (configured && previous.current !== null && previous.current !== pathname)
+      posthog.capture("$pageview", { $current_url: window.location.href });
+    previous.current = pathname;
+  }, [pathname, posthog]);
+  return null;
+}
 export function App() {
   return (
     <PrototypeProvider>
       <HashRouter>
+        <PostHogPageviews />
         <AppRoutes />
       </HashRouter>
     </PrototypeProvider>
