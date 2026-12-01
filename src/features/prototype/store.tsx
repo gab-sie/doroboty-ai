@@ -85,7 +85,7 @@ function PostHogIdentity() {
     if (!configured || previousPersonId.current === person?.id) return;
 
     if (previousPersonId.current !== undefined) posthog.reset();
-    if (person) posthog.identify(person.id, { name: person.name, role: person.role });
+    if (person) posthog.identify(person.id, { role: person.role });
 
     previousPersonId.current = person?.id ?? null;
   }, [configured, person, posthog]);
